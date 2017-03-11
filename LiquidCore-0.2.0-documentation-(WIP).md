@@ -157,5 +157,163 @@ Read or read/write directory (depending on permissions given by the host) for kn
 
 Everything else will result in an `ENOACES` (access denied) error.
 
+### A "Hallo, die Weld!" Example
+
+#### Prerequisites
+
+* A recent version of [Node.js] -- 6.4 or newer
+* [Android Studio]
+* A clone of the LiquidCore repo (this will eventually not be necessary, but we're early days)
+
+To use a micro service, you need two things: the micro service code, and a host app.
+
+We will start by creating a very simple micro service, which does nothing more than send a welcome message to the host.  This will be served from a machine on our network.  Start by creating a working directory somewhere.
+
+```
+$ mkdir ~/helloworld
+$ cd ~/helloworld
+```
+
+Then, install the LiquidCore server (aptly named _LiquidServer_) from the repo.  In the very near future, LiquidServer will be officially released as an `npm` module, but for now you will need to install it from the repo.
+
+```
+$ (cd $PATH_TO_LIQUIDCORE_REPO/LiquidServer; npm pack)
+$ npm install -g $PATH_TO_LIQUIDCORE_REPO/LiquidServer/liquidserver-0.2.0.tgz
+```
+
+Now let's create a micro service.  Create a file in the `~/helloworld` directory called `service.js` and fill it with the following contents:
+
+```javascript
+/* Hello, World! Micro Service */
+
+// A micro service will exit when it has nothing left to do.  So to
+// avoid a premature exit, let's set an indefinite timer.  When we
+// exit() later, the timer will get invalidated.
+setInterval(1000, function() {})
+
+// Listen for a request from the host for the 'ping' event
+LiquidCore.on( 'ping', function() {
+    // When we get the ping from the host, respond with "Hello, World!"
+    // and then exit.
+    // Note that the payload of the event is an object.  At the moment,
+    // this _must_ be an object.  Eventually it may be more relaxed.
+    LiquidCore.emit( 'pong', { message: 'Hallo, die Weld!' } )
+    exit(0)
+})
+
+// Ok, we are all set up.  Let the host know we are ready to talk
+LiquidCore.emit( 'ready', {} ) // Again, the object is a must at the moment
+```
+
+Next, let's set up a manifest file.  Don't worry too much about this right
+now.  Basically, the manifest allows us to serve different versions based
+on the capabilities/permissions given by the host.  But for our simple example,
+we will serve the same file to any requestor.  Create a file in the same
+directory named `service.manifest`:
+
+```javascript
+{
+   "configs": [
+       {
+           "file": "service.js"
+       }
+   ]
+}
+```
+
+This tells LiquidServer that when a request comes in for `service.js`, it should
+serve our `service.js` file.  This may seem dumb, but there are other useful attributes
+which can be set.  For our purposes, though, they are not yet needed.
+
+You can now run your server.  Choose some port (say, 8080), or LiquidServer will create
+one for you:
+
+```
+$ liquidserver 8080
+```
+
+You should now see the message, `Listening on port 8080`.  Congratulations, you just
+created a micro service.  You can test that it is working correctly by navigating to
+`http://localhost:8080/service.js` in your browser.  You should see the contents of
+`service.js` that you just created.
+
+You can leave that running or restart it later.  Now we need to create a host app.
+
+1. In Android Studio, create a new project by selecting `File -> New Project ...`
+2. Fill out the basics and press `Next`
+3. Fill in the Target Devices information.  Select API 17 as the minimum and click `Next`
+4. Select `Empty Activity` and then `Next`
+5. The default options are ok.  Click `Finish`
+
+You now have a basic app that does very little.  Go ahead and run it in your emulator.
+If you hadn't figured out why we are creating a "Hallo, die Weld!" app, you probably can
+see why by now.  You already get "Hello, World!" from Android Studio.  We're going to
+make it speak German with our micro service.
+
+Next, open the `res/layout/activity_main.xml` file.  We need to make a couple of modifications.  Replace the contents with the following:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/activity_main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:paddingBottom="@dimen/activity_vertical_margin"
+    android:paddingLeft="@dimen/activity_horizontal_margin"
+    android:paddingRight="@dimen/activity_horizontal_margin"
+    android:paddingTop="@dimen/activity_vertical_margin"
+    tools:context="org.liquidplayer.examples.helloworld.MainActivity">
+
+    <TextView
+        android:id="@+id/text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Hello World!" />
+
+    <Button
+        android:id="@+id/button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
+        android:layout_centerVertical="true"
+        android:text="Sprechen Sie Deutsch!"
+        />
+</RelativeLayout>
+```
+
+All we've changed is that we have given our `TextView` a name: `text`, and added a button.  Go ahead and run it again.  You should now see a big button in the middle.
+
+Now it is time to connect LiquidCore.  First, you must add the library.  Go to your **root-level `build.grade`**
+file and add the `jitpack` dependency:
+
+```
+...
+
+allprojects {
+    repositories {
+        jcenter()
+        maven { url 'https://jitpack.io' }
+    }
+}
+
+...
+```
+
+Then, add the LiquidCore library, to your **app's `build.gradle`**:
+
+```
+dependencies {
+    ...
+    compile 'com.github.LiquidPlayer.LiquidCore:LiquidConsoleSurface-0.2.0:v0.2.0'
+}
+
+```
+
+Go ahead and sync to make sure the library downloads and links properly.  Run the app again to ensure that all is good.
+
+Now, let's connect our button to the micro service.
+
 
 [Node.js]:https://nodejs.org/
+[Android Studio]:https://developer.android.com/studio/index.html

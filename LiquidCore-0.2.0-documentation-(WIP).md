@@ -165,6 +165,8 @@ Everything else will result in an `ENOACES` (access denied) error.
 * [Android Studio]
 * A clone of the LiquidCore repo (this will eventually not be necessary, but we're early days)
 
+(You can find all the code below in a complete example project [here](https://github.com/LiquidPlayer/Examples/tree/master/HelloWorld) if you get stuck).
+
 To use a micro service, you need two things: the micro service code, and a host app.
 
 We will start by creating a very simple micro service, which does nothing more than send a welcome message to the host.  This will be served from a machine on our network.  Start by creating a working directory somewhere.
@@ -189,11 +191,11 @@ Now let's create a micro service.  Create a file in the `~/helloworld` directory
 // A micro service will exit when it has nothing left to do.  So to
 // avoid a premature exit, let's set an indefinite timer.  When we
 // exit() later, the timer will get invalidated.
-setInterval(1000, function() {})
+setInterval(function() {}, 1000)
 
 // Listen for a request from the host for the 'ping' event
 LiquidCore.on( 'ping', function() {
-    // When we get the ping from the host, respond with "Hello, World!"
+    // When we get the ping from the host, respond with "Hallo, die Weld!"
     // and then exit.
     // Note that the payload of the event is an object.  At the moment,
     // this _must_ be an object.  Eventually it may be more relaxed.
@@ -235,12 +237,15 @@ $ liquidserver 8080
 You should now see the message, `Listening on port 8080`.  Congratulations, you just
 created a micro service.  You can test that it is working correctly by navigating to
 `http://localhost:8080/service.js` in your browser.  You should see the contents of
-`service.js` that you just created.
+`service.js` that you just created with some wrapper code around it.  The wrapper is simply
+to allow multiple Node.js modules to be packed into a single file.  If you were to
+`require()` some other module, that module and its dependencies would get wrapped into this
+single file.
 
 You can leave that running or restart it later.  Now we need to create a host app.
 
 1. In Android Studio, create a new project by selecting `File -> New Project ...`
-2. Fill out the basics and press `Next`
+2. Fill out the basics and press `Next` (Application Name: `HelloWorld`, Company Domain: `liquidplayer.org`, Package name: `org.liquidplayer.examples.helloworld`)
 3. Fill in the Target Devices information.  Select API 17 as the minimum and click `Next`
 4. Select `Empty Activity` and then `Next`
 5. The default options are ok.  Click `Finish`
@@ -300,7 +305,7 @@ allprojects {
 ...
 ```
 
-Then, add the LiquidCore library, to your **app's `build.gradle`**:
+Then, add the LiquidCore library to your **app's `build.gradle`**:
 
 ```
 dependencies {
@@ -312,8 +317,111 @@ dependencies {
 
 Go ahead and sync to make sure the library downloads and links properly.  Run the app again to ensure that all is good.
 
-Now, let's connect our button to the micro service.
+Now, let's connect our button to the micro service.  Edit `MainActivity.java` in our app, and replace the contents with the following:
 
+```java
+package org.liquidplayer.examples.helloworld;
+
+import android.os.Handler;
+import android.os.Looper;
+import android.support.v7.app.AppCompatActivity;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.TextView;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+import org.liquidplayer.service.MicroService;
+import org.liquidplayer.service.MicroService.ServiceStartListener;
+import org.liquidplayer.service.MicroService.EventListener;
+
+import java.net.URI;
+import java.net.URISyntaxException;
+
+public class MainActivity extends AppCompatActivity {
+
+    // IMPORTANT: Replace this with YOUR server's address or name
+    private final String serverAddr = "192.168.1.152:8080";
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        final TextView textView = (TextView) findViewById(R.id.text);
+        final Button button = (Button) findViewById(R.id.button);
+
+        // Our 'ready' listener will wait for a ready event from the micro service.  Once
+        // the micro service is ready, we'll ping it by emitting a "ping" event to the
+        // service.
+        final EventListener readyListener = new EventListener() {
+            @Override
+            public void onEvent(MicroService service, String event, JSONObject payload) {
+                JSONObject obj = new JSONObject();
+                service.emit("ping", obj);
+            }
+        };
+
+        // Our micro service will respond to us with a "pong" event.  Embedded in that
+        // event is our message.  We'll update the textView with the message from the
+        // micro service.
+        final EventListener pongListener = new EventListener() {
+            @Override
+            public void onEvent(MicroService service, String event, final JSONObject payload) {
+                // NOTE: This event is typically called inside of the micro service's thread, not
+                // the main UI thread.  To update the UI, run this on the main thread.
+                new Handler(Looper.getMainLooper()).post(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            textView.setText(payload.getString("message"));
+                        } catch (JSONException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                });
+            }
+        };
+
+        // Our start listener will set up our event listeners once the micro service Node.js
+        // environment is set up
+        final ServiceStartListener startListener = new ServiceStartListener() {
+            @Override
+            public void onStart(MicroService service) {
+                service.addEventListener("ready", readyListener);
+                service.addEventListener("pong", pongListener);
+            }
+        };
+
+        // When our button is clicked, we will launch a new instance of our micro service.
+        button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    URI uri = new URI("http://"+serverAddr+"/service.js");
+                    MicroService service = new MicroService(MainActivity.this, uri, startListener);
+                    service.start();
+                } catch (URISyntaxException e) {
+                    e.printStackTrace();
+                }
+            }
+        });
+    }
+}
+```
+
+Make sure you change `serverAddr` to your server's address.  Now, restart the app and then click the button.  The "Hello World" message should change to German.  You have successfully connected a micro service to a host app!
+
+To demonstrate the instant update feature, leave the app and server running.  Now, edit `service.js` on your server machine to respond with a different message and then save:
+
+```javascript
+...
+    LiquidCore.emit( 'pong', { message: 'Das ist super!' } )
+...
+```
+
+Go back to the app and press the button again.  Your message should update.
 
 [Node.js]:https://nodejs.org/
 [Android Studio]:https://developer.android.com/studio/index.html

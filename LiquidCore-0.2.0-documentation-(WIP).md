@@ -423,7 +423,76 @@ To demonstrate the instant update feature, leave the app and server running.  No
 
 Go back to the app and press the button again.  Your message should update.
 
-That's it.  That's all there is to it.  Of course, this is an overly simplified example.
+That's it.  That's all there is to it.  Of course, this is an overly simplified example.  We can do other useful things, like utilizing existing Node.js modules.  To try this, create a new file named `bn.js`, and fill it with the following:
+
+```javascript
+var BigNumber = require('bignumber.js')
+
+setInterval(function() {}, 1000)
+
+LiquidCore.on( 'ping', function() {
+    var x = new BigNumber(1011, 2)          // "11"
+    var y = new BigNumber('zz.9', 36)       // "1295.25"
+    var z = x.plus(y)                       // "1306.25"
+    LiquidCore.emit( 'pong', { message: '' + x + ' + ' + y + ' = ' + z } )
+    process.exit(0)
+})
+
+LiquidCore.emit( 'ready', {} )
+```
+
+We will now be using the [BigNumber] module.  Be sure to install it first:
+
+```
+npm install bignumber.js
+```
+
+You will also need the manifest file, `bn.manifest` in the same directory:
+
+```javascript
+{
+   "configs": [
+       {
+           "file": "bn.js"
+       }
+   ]
+}
+```
+
+Now navigate to `http://localhost:8080/bn.js` in your browser and you should now see that the `bignumber.js` module has also been wrapped.
+
+In your Hallo, die Weld app, change the following line:
+```java
+URI uri = new URI("http://"+serverAddr+"/service.js");
+```
+to:
+```java
+URI uri = new URI("http://"+serverAddr+"/bn.js");
+```
+
+Then restart the app.  You should now see an equation that utilized the module when you click the button.
+
+Ok, one last little trick.  Let's modify the `bn.manifest` file to include a transform.  Replace with this:
+
+```javascript
+{
+   "configs": [
+       {
+           "file": "bn.js",
+           "transforms": [ "uglifyify" ]
+       }
+   ]
+}
+```
+
+You will need to clear the server cache, so simply delete the `.lib` directory:
+
+```
+% rm -rf ~/helloworld/.lib
+```
+
+And then restart the server.  Now when you navigate to `http://localhost:8080/bn.js`, you will see that the code has been minified in order to save space.  The manifest file can do a bunch of things, but we'll save that for later as it is still in its infancy.
 
 [Node.js]:https://nodejs.org/
 [Android Studio]:https://developer.android.com/studio/index.html
+[BigNumber]:https://github.com/MikeMcl/bignumber.js/

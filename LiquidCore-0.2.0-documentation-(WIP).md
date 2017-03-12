@@ -200,7 +200,7 @@ LiquidCore.on( 'ping', function() {
     // Note that the payload of the event is an object.  At the moment,
     // this _must_ be an object.  Eventually it may be more relaxed.
     LiquidCore.emit( 'pong', { message: 'Hallo, die Weld!' } )
-    exit(0)
+    process.exit(0)
 })
 
 // Ok, we are all set up.  Let the host know we are ready to talk
@@ -422,6 +422,8 @@ To demonstrate the instant update feature, leave the app and server running.  No
 ```
 
 Go back to the app and press the button again.  Your message should update.
+
+That's it.  That's all there is to it.  Of course, this is an overly simplified example.
 
 [Node.js]:https://nodejs.org/
 [Android Studio]:https://developer.android.com/studio/index.html

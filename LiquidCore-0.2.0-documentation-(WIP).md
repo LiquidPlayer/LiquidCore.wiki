@@ -11,19 +11,28 @@ Version
 
 [![Release](https://jitpack.io/v/LiquidPlayer/LiquidCore.svg)](https://jitpack.io/#LiquidPlayer/LiquidCore)
 
-Use Cases
----------
+# Table of Contents
+
+1. [Use Cases](#use-cases)
+2. [Building the LiquidCore Android library](#building-the-liquidcore-android-library)
+3. [License](#license)
+
+# Use Cases
+
+This section covers the two major intended use cases of LiquidCore, complete with _Hello, World!_ step-by-step examples.
 
 1. [The Micro Service](#the-micro-service)
 2. [The Micro App](#the-micro-app)
-3. [LiquidCore as a Native Javascript Engine](https://github.com/LiquidPlayer/LiquidCore/wiki/LiquidCore-as-a-Native-Javascript-Engine)
+
+You can also use LiquidCore as a raw Native Javascript Engine (i.e. as a replacement for [`AndroidJSCore`](https://github.com/ericwlange/AndroidJSCore)).  That topic is discussed [here](https://github.com/LiquidPlayer/LiquidCore/wiki/LiquidCore-as-a-Native-Javascript-Engine).
 
 ## The Micro Service
 
-A *micro app* is built on a *micro service*.  A micro service is nothing more than an independent Node instance whose startup code is referenced by a URI.  For example:
+A *micro app* is built on a *micro service*.  A micro service is nothing more than an independent Node.js instance whose startup code is referenced by a URI.  For example:
 
 ```java
-MicroService service = new MicroService(androidContext, new URI("http://my.server.com/path/to/code.js"));
+MicroService service = new MicroService(androidContext,
+    new URI("http://my.server.com/path/to/code.js"));
 service.start();
 ```
 
@@ -32,7 +41,9 @@ The service URI can either refer to a server URL or a local Android resource (e.
 A micro service can communicate with the host app once the Node.js environment is set up.  This can be determined by adding a `ServiceStartListener` in the `MicroService` constructor:
 
 ```java
-MicroService service = new MicroService(androidContext, new URI("http://my.server.com/path/to/code.js"),
+MicroService service = new MicroService(
+    androidContext,
+    new URI("http://my.server.com/path/to/code.js"),
     new MicroService.StartServiceListener() {
         @Override
         public void onStart(MicroService service) {
@@ -505,6 +516,71 @@ You will need to clear the server cache, so simply delete the `.lib` directory:
 ```
 
 And then restart the server.  Now when you navigate to `http://localhost:8080/bn.js`, you will see that the code has been minified in order to save space.  The manifest file can do a bunch of things, but we'll save that for later as it is still in its infancy.
+
+Building the LiquidCore Android library
+---------------------------------------
+
+If you are interested in building the library directly and possibly contributing, you must
+do the following:
+
+    % git clone https://github.com/liquidplayer/LiquidCore.git
+    % cd LiquidCore/LiquidCoreAndroid
+    % echo ndk.dir=$ANDROID_NDK > local.properties
+    % echo sdk.dir=$ANDROID_SDK >> local.properties
+    % ./gradlew assembleRelease
+
+Your library now sits in `LiquidCoreAndroid/build/outputs/aar/LiquidCore-v0.2.0-release.aar`.  To use it, simply
+add the following to your app's `build.gradle`:
+
+    repositories {
+        flatDir {
+            dirs '/path/to/lib'
+        }
+    }
+
+    dependencies {
+        compile(name:'LiquidCore-v0.2.0-release', ext:'aar')
+    }
+    
+##### Note
+
+The Node.js library (`libnode.so`) is pre-compiled and included in binary form in
+`LiquidCoreAndroid/jni/lib/**/libnode.so`, where `**` represents the ABI.  All of the
+modifications required to produce the library are included in `deps/node-6.4.0`.  To
+build each library (if you so choose), you can do the following:
+
+```
+.../LiquidCore/deps/node-6.4.0% ./android-configure /path/to/android/ndk <abi>
+.../LiquidCore/deps/node-6.4.0% make
+```
+where `<abi>` is one of `arm`, `arm64`, `x86` or `x86_64`
+
+
+License
+-------
+
+ Copyright (c) 2014-2016 Eric Lange. All rights reserved.
+
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions are met:
+
+ - Redistributions of source code must retain the above copyright notice, this
+ list of conditions and the following disclaimer.
+
+ - Redistributions in binary form must reproduce the above copyright notice,
+ this list of conditions and the following disclaimer in the documentation
+ and/or other materials provided with the distribution.
+
+ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+ FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 [Node.js]:https://nodejs.org/
 [Android Studio]:https://developer.android.com/studio/index.html

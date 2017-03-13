@@ -5,6 +5,19 @@ LiquidCore provides an environment for developers to create native mobile micro 
 
 LiquidCore is currently only available on Android, but will be ported to iOS.
 
+Version
+-------
+[0.2.0](https://github.com/LiquidPlayer/LiquidCore/releases/tag/v0.2.0) - Get it through [JitPack](https://jitpack.io/#LiquidPlayer/LiquidCore/v0.2.0)
+
+[![Release](https://jitpack.io/v/LiquidPlayer/LiquidCore.svg)](https://jitpack.io/#LiquidPlayer/LiquidCore)
+
+Use Cases
+---------
+
+1. [The Micro Service](#the-micro-service)
+2. [The Micro App](#the-micro-app)
+3. [LiquidCore as a Native Javascript Engine](#foo)
+
 ## The Micro Service
 
 A *micro app* is built on a *micro service*.  A micro service is nothing more than an independent Node instance whose startup code is referenced by a URI.  For example:

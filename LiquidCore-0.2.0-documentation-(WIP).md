@@ -11,6 +11,10 @@ Version
 
 [![Release](https://jitpack.io/v/LiquidPlayer/LiquidCore.svg)](https://jitpack.io/#LiquidPlayer/LiquidCore)
 
+Javadocs
+--------
+[Version 0.2.0](https://liquidplayer.github.io/LiquidCoreAndroid/v0.2.0/)
+
 # Table of Contents
 
 1. [Use Cases](#use-cases)
@@ -680,6 +684,11 @@ micro apps know what surfaces they can use.
 Type `LiquidCore.detach()` in your console and Poof! Your surface is gone.  If you rotate the
 device, a new instance will be launched and reattached.  Type `process.exit()`
 and the same thing happens.
+
+Of course it is possible to use a `LiquidView` programmatically and dynamically set its available surfaces
+and URI.
+
+That pretty much covers the basics of what LiquidCore does!
 
 Building the LiquidCore Android library
 ---------------------------------------

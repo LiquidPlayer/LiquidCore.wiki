@@ -468,7 +468,7 @@ LiquidCore.emit( 'ready', {} )
 We will now be using the [BigNumber] module.  Be sure to install it first:
 
 ```
-npm install bignumber.js
+% npm install bignumber.js
 ```
 
 You will also need the manifest file, `bn.manifest` in the same directory:
@@ -516,6 +516,22 @@ You will need to clear the server cache, so simply delete the `.lib` directory:
 ```
 
 And then restart the server.  Now when you navigate to `http://localhost:8080/bn.js`, you will see that the code has been minified in order to save space.  The manifest file can do a bunch of things, but we'll save that for later as it is still in its infancy.
+
+## The Micro App
+
+There are many uses for micro services.  They are really useful for taking advantage of all the work that has been done by the Node community.  But we want to be able to create our own native applications that do not require much, if any, interaction from the host.  To achieve this, we will introduce one more term: **Surface**.  A surface is a UI canvas for micro services.
+
+As of 0.2.0, there is only one surface so far: the **`ConsoleSurface`**.  A `ConsoleSurface` is simply a Node.js terminal console that displays anything written to `console.log()` and `console.error()`.  It also allows injection of Javascript commands, just like a standard Node console.  This isn't the most interesting surface, but it is an obvious first step.  A major improvement is being slated for 0.3.0, with the launch of a **`ReactNativeSurface`**.  At this point, you will be able to drive native UI elements using the [React Native](https://facebook.github.io/react-native/) framework.  There are other surfaces under consideration, including:
+
+* **`WebSurface`** - a `WebView` front-end where a micro service can write to the DOM
+* **`CardSurface`** - a limited feature set suitable for driving card-like UI elements in a list
+* **`OpenGLSurface`** - an [OpenGL](https://www.opengl.org/) canvas
+
+Eventually, we would like to have virtual/augmented reality surfaces, as well as non-graphical canvases such as chat and voice query interfaces.
+
+But for now, we just have a console.  Let's take a look at how to use it.
+
+...
 
 Building the LiquidCore Android library
 ---------------------------------------

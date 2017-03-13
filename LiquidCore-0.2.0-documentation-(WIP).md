@@ -16,7 +16,7 @@ Use Cases
 
 1. [The Micro Service](#the-micro-service)
 2. [The Micro App](#the-micro-app)
-3. [LiquidCore as a Native Javascript Engine](#foo)
+3. [LiquidCore as a Native Javascript Engine](https://github.com/LiquidPlayer/LiquidCore/wiki/LiquidCore-as-a-Native-Javascript-Engine)
 
 ## The Micro Service
 

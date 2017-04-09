@@ -546,7 +546,7 @@ do the following:
     % echo sdk.dir=$ANDROID_SDK >> local.properties
     % ./gradlew assembleRelease
 
-Your library now sits in `LiquidCoreAndroid/build/outputs/aar/LiquidCore-v0.2.2-release.aar`.  To use it, simply
+Your library now sits in `LiquidCoreAndroid/build/outputs/aar/LiquidCore-release.aar`.  To use it, simply
 add the following to your app's `build.gradle`:
 
     repositories {
@@ -556,7 +556,7 @@ add the following to your app's `build.gradle`:
     }
 
     dependencies {
-        compile(name:'LiquidCore-v0.2.2-release', ext:'aar')
+        compile(name:'LiquidCore-release', ext:'aar')
     }
     
 ##### Note

@@ -13,7 +13,7 @@ Version
 
 Javadocs
 --------
-[Version 0.2.2](https://liquidplayer.github.io/LiquidCoreAndroid/v0.2.2/)
+[Version 0.2.2](https://liquidplayer.github.io/LiquidCoreAndroid/0.2.2/)
 
 # Table of Contents
 

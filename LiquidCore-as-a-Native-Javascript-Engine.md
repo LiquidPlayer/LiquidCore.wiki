@@ -10,7 +10,7 @@ API for iOS and [React Native].
 
 The JNI is a near drop-in replacement for [`AndroidJSCore`](https://github.com/ericwlange/AndroidJSCore).
 In fact, development on `AndroidJSCore` has ceased and is superseded by LiquidCore.  See
-the [Javadocs](https://liquidplayer.github.io/LiquidCoreAndroid/v0.2.2/) for complete documentation of the API.  If you have been using `AndroidJSCore`,
+the [Javadocs](https://liquidplayer.github.io/LiquidCoreAndroid/v0.2.1/) for complete documentation of the API.  If you have been using `AndroidJSCore`,
 the interface will look familiar.  To migrate from `AndroidJSCore`, you must:
 
 1. Replace the `AndroidJSCore` library with the `LiquidCore` library in `build.gradle`

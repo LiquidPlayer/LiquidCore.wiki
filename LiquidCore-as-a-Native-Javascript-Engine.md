@@ -84,11 +84,15 @@ from V8.  However, the JavaScriptCore API has a few advantages: (1) it is far si
 use than V8, (2) it is a familiar interface to iOS developers as the
 [JavaScriptCore framework] has been available since iOS 7, and (3) other very useful
 projects, like [React Native] require the library.  So, to take advantage of this,
-LiquidCore provides a JavaScriptCore -> V8 API, where projects that require the
+LiquidCore provides a JavaScriptCore -> V8 bridge, where projects that require the
 JavaScriptCore API can use the V8 backend with little or no modification.
 
-This API is currently experimental and is not yet fully supported.  But feel free to
-play with it.
+To use the JSC->V8 bridge, the setup is a bit complicated.  This is because there is no JNI
+support for it, and instead is only supported at the native (NDK) level.  Your NDK project
+must use the JSC header files in [`deps/JavaScriptCore/include`](https://github.com/LiquidPlayer/LiquidCore/tree/master/deps/JavaScriptCore/include) and compile
+and link the file [`deps/jscshim/JSCShim.cpp`](https://github.com/LiquidPlayer/LiquidCore/blob/master/deps/jscshim/JSCShim.cpp).  Then, prior to
+using the library, call [`JSCShim.staticInit()`](https://liquidplayer.github.io/LiquidCoreAndroid/0.3.1/org/liquidplayer/jscshim/JSCShim.html) from Java.
+This will get the two libraries talking to each other at the C/C++ level.
 
 [NDK]:http://developer.android.com/ndk/index.html
 [latest release]:https://github.com/ericwlange/AndroidJSCore/releases

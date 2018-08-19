@@ -103,7 +103,7 @@ On the iOS side, the host app can listen for events through the `LCMicroServiceE
 
 - (void) onEvent:(LCMicroService*)service event:(NSString*)event payload:(id _Nullable)payload
 {
-    NSLog(@"Event: %@: %@", event, payload[@"foo]);
+    NSLog(@"Event: %@: %@", event, payload[@"foo"]);
     // logs: Event:my_event: hello, world
 }
 

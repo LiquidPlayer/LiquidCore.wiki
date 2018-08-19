@@ -5,17 +5,15 @@ LiquidCore provides an environment for developers to create native mobile micro 
 
 LiquidCore also provides a convenient way for Android developers to execute raw JavaScript inside of their apps, as iOS developers can already do natively with JavaScriptCore.
 
-LiquidCore is currently only available on Android, but will be ported to iOS.
-
 Version
 -------
-[0.4.6](https://github.com/LiquidPlayer/LiquidCore/releases/tag/0.4.6) - Get it through [JitPack](https://jitpack.io/#LiquidPlayer/LiquidCore/0.4.6)
+[0.5.0](https://github.com/LiquidPlayer/LiquidCore/releases/tag/0.5.0) - Get it through [JitPack](https://jitpack.io/#LiquidPlayer/LiquidCore/0.5.0)
 
 [![Release](https://jitpack.io/v/LiquidPlayer/LiquidCore.svg)](https://jitpack.io/#LiquidPlayer/LiquidCore)
 
 Javadocs
 --------
-[Version 0.4.6](https://liquidplayer.github.io/LiquidCoreAndroid/0.4.6/index.html)
+[Version 0.5.0](https://liquidplayer.github.io/LiquidCoreAndroid/0.5.0/index.html)
 
 # Table of Contents
 
@@ -268,7 +266,7 @@ Then, add the LiquidCore library to your **app's `build.gradle`**:
 ```
 dependencies {
     ...
-    implementation 'com.github.LiquidPlayer:LiquidCore:0.4.6'
+    implementation 'com.github.LiquidPlayer:LiquidCore:0.5.0'
 }
 
 ```

@@ -9,13 +9,38 @@ LiquidCore is currently only available on Android, but will be ported to iOS.
 
 Version
 -------
-[0.4.6](https://github.com/LiquidPlayer/LiquidCore/releases/tag/0.4.6) - Get it through [JitPack](https://jitpack.io/#LiquidPlayer/LiquidCore/0.4.6)
+[0.5.0](https://github.com/LiquidPlayer/LiquidCore/releases/tag/0.5.0)
 
-[![Release](https://jitpack.io/v/LiquidPlayer/LiquidCore.svg)](https://jitpack.io/#LiquidPlayer/LiquidCore)
+The framework is distributed through [Carthage](https://github.com/Carthage/Carthage#adding-frameworks-to-an-application).
 
-Javadocs
---------
-[Version 0.4.6](https://liquidplayer.github.io/LiquidCoreAndroid/0.4.6/index.html)
+1. Install Carthage as described [here](https://github.com/Carthage/Carthage/blob/master/README.md#installing-carthage).
+1. Create a [Cartfile](https://github.com/Carthage/Carthage/blob/master/Documentation/Artifacts.md#cartfile) that includes the `LiquidCore` framework: ```git "git@github.com:LiquidPlayer/LiquidCore.git" ~> 0.5.0```
+1. Run `carthage update`. This will fetch dependencies into a [Carthage/Checkouts](https://github.com/Carthage/Carthage/blob/master/Documentation/Artifacts.md#carthagecheckouts) folder, then build each one or download a pre-compiled framework.
+1. On your application targets’ _General_ settings tab, in the “Linked Frameworks and Libraries” section, drag and drop `LiquidCore.framework` from the [Carthage/Build](https://github.com/Carthage/Carthage/blob/master/Documentation/Artifacts.md#carthagebuild) folder on disk.
+1. On your application targets’ _Build Phases_ settings tab, click the _+_ icon and choose _New Run Script Phase_. Create a Run Script in which you specify your shell (ex: `/bin/sh`), add the following contents to the script area below the shell:
+
+    ```sh
+    /usr/local/bin/carthage copy-frameworks
+    ```
+
+1. Add the paths to the framework under “Input Files":
+
+    ```
+    $(SRCROOT)/Carthage/Build/iOS/LiquidCore.framework
+    ```
+
+1. Add the paths to the copied framework to the “Output Files”:
+
+    ```
+    $(BUILT_PRODUCTS_DIR)/$(FRAMEWORKS_FOLDER_PATH)/LiquidCore.framework
+    ```
+
+
+API Documentation
+-----------------
+**Objective-C**: [Version 0.5.0]()
+
+**Swift**: [Version 0.5.0]()
 
 # Table of Contents
 
@@ -30,35 +55,36 @@ This section covers the two major intended use cases of LiquidCore, complete wit
 1. [The Micro Service](#the-micro-service)
 2. [The Micro App](#the-micro-app)
 
-You can also use LiquidCore as a raw Native Javascript Engine (i.e. as a replacement for [`AndroidJSCore`](https://github.com/ericwlange/AndroidJSCore)).  That topic is discussed [here](https://github.com/LiquidPlayer/LiquidCore/wiki/LiquidCore-as-a-Native-Javascript-Engine).
 
 ## The Micro Service
 
 A *micro app* is built on a *micro service*.  A micro service is nothing more than an independent Node.js instance whose startup code is referenced by a URI.  For example:
 
-```java
-MicroService service = new MicroService(androidContext,
-    new URI("http://my.server.com/path/to/code.js"));
-service.start();
+```objective-c
+#import <LiquidCore/LiquidCore.h>
+
+NSURL *url = [NSURL URLWithString:@"http://my.server.com/path/to/code.js"];
+LCMicroService *service = [[LCMicroService alloc] initWithURL:url];
+[service start];
 ```
 
-The service URI can either refer to a server URL or a local Android resource (e.g. `android.resource://com.example.myapp/raw/some_js_file`, where `some_js_file.js` resides in `res/raw/some_js_file.js` -- note that the `.js` is omitted from the URI when using an Android resource).  LiquidCore is designed to primarily use remote URLs, as dynamic updates are an important value proposition, but local resources are supported for both debugging and/or backup (e.g. as a factory preset if the network is not available).
+The service URI can either refer to a server URL or a local resource (`NSURL *url = [[NSBundle mainBundle]
+    URLForResource: @"somefile" withExtension:@"js"];`).  LiquidCore is designed to primarily use remote URLs, as dynamic updates are an important value proposition, but local resources are supported for both debugging and/or backup (e.g. as a factory preset if the network is not available).
 
-A micro service can communicate with the host app once the Node.js environment is set up.  This can be determined by adding a `ServiceStartListener` in the `MicroService` constructor:
+A micro service can communicate with the host app once the Node.js environment is set up.  This can be determined by specifying an `LCMicroServiceDelegate` in the `LCMicroService` constructor:
 
-```java
-MicroService service = new MicroService(
-    androidContext,
-    new URI("http://my.server.com/path/to/code.js"),
-    new MicroService.StartServiceListener() {
-        @Override
-        public void onStart(MicroService service, Synchronizer synchronizer) {
-            // .. The environment is live, but the startup JS code (from the URI)
-            // has not been executed yet.
-        }
-    }
-);
-service.start();
+```objective-c
+NSURL *url = [NSURL URLWithString:@"http://my.server.com/path/to/code.js"];
+LCMicroService *service = [[LCMicroService alloc] initWithURL:url delegate:self];
+[service start];
+
+...
+
+- (void) onStart:(LCMicroService*)service synchronizer:(LCSynchronizer* _Nullable)synchronizer
+{
+    // .. The environment is live, but the startup JS code (from the URI)
+    // has not been executed yet.
+}
 ```
 
 A micro service communicates with the host through a simple [`EventEmitter`](https://nodejs.org/api/events.html#events_class_eventemitter) interface, eponymously called `LiquidCore`.  For example, in your JavaScript startup code (code.js in this example):
@@ -67,30 +93,27 @@ A micro service communicates with the host through a simple [`EventEmitter`](htt
 LiquidCore.emit('my_event', {foo: "hello, world", bar: 5, l337 : ['a', 'b'] })
 ```
 
-On the Java side, the host app can listen for events:
+On the iOS side, the host app can listen for events through the `LCMicroServiceEventListener` protocol:
 
-```java
-// ... in the StartServiceListener.onStart() method:
+```objective-c
+// ... in the onStart:synchronizer: method:
+[service addEventListener:@"my_event" listener:self];
 
-service.on("my_event", new MicroService.EventListener() {
-    @Override
-    public void onEvent(MicroService service, String event, JSONObject payload) {
-        try {
-            android.util.Log.i("Event:" + event, payload.getString("foo"));
-            // logs: I/Event:my_event: hello, world
-        } catch (JSONException e) {
-            e.printStackTrace();
-        }
-    }
-});
+...
+
+- (void) onEvent:(LCMicroService*)service event:(NSString*)event payload:(id _Nullable)payload
+{
+    NSLog(@"Event: %@: %@", event, payload[@"foo]);
+    // logs: Event:my_event: hello, world
+}
+
 ```
 
 Similarly, the micro service can listen for events from the host:
 
-```java
-JSONObject payload = new JSONObject();
-payload.put("hallo", "die Weld");
-service.emit("host_event", payload);
+```objective-c
+NSDictionary *payload = @{ @"hallo" : @"die Weld" };
+[service emitObject:@"host_event" object:payload];
 ```
 
 Then, in Javascript:
@@ -101,7 +124,7 @@ LiquidCore.on('host_event', function(msg) {
 })
 ```
 
-LiquidCore creates a convenient virtual file system so that instances of micro services do not unintentionally or maliciously interfere with each other or the rest of the Android filesystem.  The file system is described in detail [here](https://github.com/LiquidPlayer/LiquidCore/wiki/LiquidCore-File-System).
+LiquidCore creates a convenient virtual file system so that instances of micro services do not unintentionally or maliciously interfere with each other or the rest of the iOS filesystem.  The file system is described in detail [here](https://github.com/LiquidPlayer/LiquidCore/wiki/LiquidCore-File-System).
 
 ## The Micro App
 

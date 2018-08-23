@@ -3,10 +3,6 @@ The LiquidCore Project
 
 LiquidCore provides an environment for developers to create native mobile micro apps in Javascript that can in turn be embedded into _other_ apps.  Think: native `<iframe>` for mobile apps.  A LiquidCore micro app is simply a [Node.js] module that can be served from the cloud, and therefore, like in a webpage, it can be modified server-side and instantly updated on all mobile devices.
 
-LiquidCore also provides a convenient way for Android developers to execute raw JavaScript inside of their apps, as iOS developers can already do natively with JavaScriptCore.
-
-LiquidCore is currently only available on Android, but will be ported to iOS.
-
 Version
 -------
 [0.5.0](https://github.com/LiquidPlayer/LiquidCore/releases/tag/0.5.0)

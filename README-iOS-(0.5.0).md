@@ -271,174 +271,106 @@ single file.
 
 You can leave that running or restart it later.  Now we need to create a host app.
 
-1. In Android Studio, create a new project by selecting `File -> New Project ...`
-2. Fill out the basics and press `Next` (Application Name: `HelloWorld`, Company Domain: `liquidplayer.org`, Package name: `org.liquidplayer.examples.helloworld`)
-3. Fill in the Target Devices information.  The defaults are fine.  Click `Next`
-4. Select `Empty Activity` and then `Next`
-5. The default options are ok.  Click `Finish`
+1. In XCode, create a new project by selecting File->New->Project->Single View App
+2. Fill out the basics and press `Next` (Product Name: `HelloWorld`, Organization Name: `LiquidPlayer`, Language: `Swift`).  Leave the rest as defaults.
+3. Select a location for it and press `Create`
+4. Open the `ViewController.swift` file and replace the code with the following contents:
+
+```swift
+import UIKit
+
+class ViewController: UIViewController {
+
+    var text: UILabel = UILabel()
+    var button: UIButton = UIButton(type: .system)
+    
+    override func viewDidLoad() {
+        super.viewDidLoad()
+
+        text.textAlignment = .center
+        text.text = "Hello World!"
+        text.font = UIFont(name: "Menlo", size: 17)
+        self.view.addSubview(text)
+        
+        button.setTitle("Sprechen Sie Deutsch!", for: .normal)
+        button.titleLabel?.font = UIFont(name: "Menlo", size: 17)
+        button.addTarget(self, action: #selector(onTouch), for: .touchUpInside)
+        self.view.addSubview(button)
+        
+        self.text.translatesAutoresizingMaskIntoConstraints = false
+        self.button.translatesAutoresizingMaskIntoConstraints = false
+        
+        let top = UILayoutGuide()
+        let bottom = UILayoutGuide()
+        self.view.addLayoutGuide(top)
+        self.view.addLayoutGuide(bottom)
+        
+        let views = [ "text": text, "button": button, "top":top, "bottom":bottom ]
+        let c1 = NSLayoutConstraint.constraints(withVisualFormat: "H:|-[text]-|", metrics: nil, views: views)
+        let c2 = NSLayoutConstraint.constraints(withVisualFormat: "H:|-[button]-|", metrics: nil, views: views)
+        let c3 = NSLayoutConstraint.constraints(withVisualFormat: "V:|[top]-[text]-[button]-[bottom(==top)]|",
+                                                metrics: nil, views: views)
+        self.view.addConstraints(c1 + c2 + c3)
+    }
+    
+    @objc func onTouch(sender:UIButton!) {
+    }
+    
+    override func didReceiveMemoryWarning() {
+        super.didReceiveMemoryWarning()
+        // Dispose of any resources that can be recreated.
+    }
+
+}
+
+
+```
 
 You now have a basic app that does very little.  Go ahead and run it in your emulator.
-If you hadn't figured out why we are creating a "Hallo, die Weld!" app, you probably can
-see why by now.  You already get "Hello, World!" from Android Studio.  We're going to
-make it speak German with our micro service.
+You should see a white background with a message that says "Hello World!" and a button below it that says "Sprechen Sie Deutsch".  This is just a simple Hello World app.  We are going to teach it to speak German by using our LiquidCore micro service.
 
-Next, open the `res/layout/activity_main.xml` file.  We need to make a couple of modifications.  Replace the contents with the following:
+Now it is time to connect LiquidCore.  First, you must add the framework.  Follow the instructions at the top of the file for this.  The first time you run `carthage update`, it will take a long time as it needs to clone the entire repo.  But after the first time, it should be quicker.  Everything should continue working the same.  Once this is done, re-run your app.  It should continue working as before.
 
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/activity_main"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:paddingBottom="@dimen/activity_vertical_margin"
-    android:paddingLeft="@dimen/activity_horizontal_margin"
-    android:paddingRight="@dimen/activity_horizontal_margin"
-    android:paddingTop="@dimen/activity_vertical_margin"
-    tools:context="org.liquidplayer.examples.helloworld.MainActivity">
+Now, let's connect our button to the micro service.  Edit `ViewController.swift` in our app, and replace the first couple of lines with the following:
 
-    <TextView
-        android:id="@+id/text"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Hello World!" />
+```swift
+import UIKit
+import LiquidCore
 
-    <Button
-        android:id="@+id/button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerHorizontal="true"
-        android:layout_centerVertical="true"
-        android:text="Sprechen Sie Deutsch!"
-        />
-</RelativeLayout>
+let serverAddr = "192.168.21.113:8080" // <-- CHANGE THIS TO YOUR SERVER'S ADDRESS!
+
+class ViewController: UIViewController, LCMicroServiceDelegate, LCMicroServiceEventListener {
 ```
 
-All we've changed is that we have given our `TextView` a name: `text`, and added a button.  Go ahead and run it again.  You should now see a big button in the middle.
+Make sure you change the internet address to the correct IP address or name on your network.
 
-Now it is time to connect LiquidCore.  First, you must add the library.  Go to your **root-level `build.grade`**
-file and add the `jitpack` dependency:
+Now, replace the `onTouch()` function with the following:
 
-```
-...
-
-allprojects {
-    repositories {
-        jcenter()
-        maven { url 'https://jitpack.io' }
+```swift
+    @objc func onTouch(sender:UIButton!) {
+        let url = URL(string:"http://" + serverAddr + "/service.js")
+        let service = LCMicroService(url: url!, delegate: self)
+        service?.start()
     }
-}
-
-...
-```
-
-Then, add the LiquidCore library to your **app's `build.gradle`**:
-
-```
-dependencies {
-    ...
-    implementation 'com.github.LiquidPlayer:LiquidCore:0.4.6'
-}
-
-```
-Note that `implementation` should be replaced with `compile` if you are using an older buildtools version.
-
-Go ahead and sync to make sure the library downloads and links properly.  Run the app again to ensure that all is good.
-
-Now, let's connect our button to the micro service.  Edit `MainActivity.java` in our app, and replace the contents with the following:
-
-```java
-package org.liquidplayer.examples.helloworld;
-
-import android.os.Handler;
-import android.os.Looper;
-import android.support.v7.app.AppCompatActivity;
-import android.os.Bundle;
-import android.view.View;
-import android.widget.Button;
-import android.widget.TextView;
-
-import org.json.JSONException;
-import org.json.JSONObject;
-import org.liquidplayer.service.MicroService;
-import org.liquidplayer.service.MicroService.ServiceStartListener;
-import org.liquidplayer.service.MicroService.EventListener;
-
-import java.net.URI;
-import java.net.URISyntaxException;
-
-public class MainActivity extends AppCompatActivity {
-
-    // IMPORTANT: Replace this with YOUR server's address or name
-    private final String serverAddr = "192.168.1.152:8080";
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
-
-        final TextView textView = (TextView) findViewById(R.id.text);
-        final Button button = (Button) findViewById(R.id.button);
-
-        // Our 'ready' listener will wait for a ready event from the micro service.  Once
-        // the micro service is ready, we'll ping it by emitting a "ping" event to the
-        // service.
-        final EventListener readyListener = new EventListener() {
-            @Override
-            public void onEvent(MicroService service, String event, JSONObject payload) {
-                service.emit("ping");
-            }
-        };
-
-        // Our micro service will respond to us with a "pong" event.  Embedded in that
-        // event is our message.  We'll update the textView with the message from the
-        // micro service.
-        final EventListener pongListener = new EventListener() {
-            @Override
-            public void onEvent(MicroService service, String event, final JSONObject payload) {
-                // NOTE: This event is typically called inside of the micro service's thread, not
-                // the main UI thread.  To update the UI, run this on the main thread.
-                new Handler(Looper.getMainLooper()).post(new Runnable() {
-                    @Override
-                    public void run() {
-                        try {
-                            textView.setText(payload.getString("message"));
-                        } catch (JSONException e) {
-                            e.printStackTrace();
-                        }
-                    }
-                });
-            }
-        };
-
-        // Our start listener will set up our event listeners once the micro service Node.js
-        // environment is set up
-        final ServiceStartListener startListener = new ServiceStartListener() {
-            @Override
-            public void onStart(MicroService service, Synchronizer synchronizer) {
-                service.addEventListener("ready", readyListener);
-                service.addEventListener("pong", pongListener);
-            }
-        };
-
-        // When our button is clicked, we will launch a new instance of our micro service.
-        button.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                try {
-                    URI uri = new URI("http://"+serverAddr+"/service.js");
-                    MicroService service = new MicroService(MainActivity.this, uri, startListener);
-                    service.start();
-                } catch (URISyntaxException e) {
-                    e.printStackTrace();
-                }
-            }
-        });
+    
+    func onStart(_ service: LCMicroService!, synchronizer: LCSynchronizer?) {
+        service.addEventListener("ready", listener: self)
+        service.addEventListener("pong", listener: self)
     }
-}
-```
+    
+    func onEvent(_ service: LCMicroService!, event: String!, payload: Any?) {
+        if event == "ready" {
+            service.emit("ping")
+        } else if event == "pong" {
+            DispatchQueue.main.async {
+                var p = (payload as! Dictionary<String,AnyObject>)
+                self.text.text = p["message"] as? String
+            }
+        }
+    }
+ ```
 
-Make sure you change `serverAddr` to your server's address.  Now, restart the app and then click the button.  The "Hello World" message should change to German.  You have successfully connected a micro service to a host app!
+Again, make sure you change `serverAddr` to your server's address.  Now, restart the app and then click the button.  The "Hello World" message should change to German.  You have successfully connected a micro service to a host app!
 
 To demonstrate the instant update feature, leave the app and server running.  Now, edit `service.js` on your server machine to respond with a different message and then save:
 
@@ -489,12 +421,12 @@ You will also need the manifest file, `bn.manifest` in the same directory:
 Now navigate to `http://localhost:8080/bn.js` in your browser and you should now see that the `bignumber.js` module has also been wrapped.
 
 In your Hallo, die Weld app, change the following line:
-```java
-URI uri = new URI("http://"+serverAddr+"/service.js");
+```swift
+let url = URL(string:"http://" + serverAddr + "/service.js")
 ```
 to:
-```java
-URI uri = new URI("http://"+serverAddr+"/bn.js");
+```swift
+let url = URL(string:"http://" + serverAddr + "/bn.js")
 ```
 
 Then restart the app.  You should now see an equation that utilized the module when you click the button.
@@ -521,35 +453,17 @@ You will need to clear the server cache, so simply delete the `.lib` directory:
 And then restart the server.  Now when you navigate to `http://localhost:8080/bn.js`, you will see that the code has been minified in order to save space.  The manifest file can do a bunch of things, but we'll save that for later as it is still in its infancy.
 
 
-Building the LiquidCore Android library
+Building the LiquidCore iOS library
 ---------------------------------------
 
 If you are interested in building the library directly and possibly contributing, you must
 do the following:
 
     % git clone https://github.com/liquidplayer/LiquidCore.git
-    % cd LiquidCore/LiquidCoreAndroid
-    % echo ndk.dir=$ANDROID_NDK > local.properties
-    % echo sdk.dir=$ANDROID_SDK >> local.properties
-    % ./gradlew assembleRelease
+    % cd LiquidCore/LiquidCoreiOS
+    % carthage build --no-skip-current
 
-Your library now sits in `LiquidCoreAndroid/build/outputs/aar/LiquidCore-release.aar`.  To use it, simply
-add the following to your app's `build.gradle`:
-
-    repositories {
-        flatDir {
-            dirs '/path/to/lib'
-        }
-    }
-
-    dependencies {
-        implementation(name:'LiquidCore-release', ext:'aar') // 'compile' on older buildtools versions
-    }
-    
-##### Note
-
-The Node.js library (`libnode.so`) is pre-compiled and included in binary form in
-`deps/node-8.9.3/prebuilt`.  All of the modifications required to produce the library are included in `deps/node-8.9.3`.  To build each library (if you so choose), see the instructions [here](https://github.com/LiquidPlayer/LiquidCore/wiki/How-to-build-libnode.so).
+Your framework now sits in `LiquidCoreiOS/Build/iOS/LiquidCore.framework`.  You can also build it inside of XCode without issue.
 
 License
 -------

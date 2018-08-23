@@ -38,9 +38,7 @@ The framework is distributed through [Carthage](https://github.com/Carthage/Cart
 
 API Documentation
 -----------------
-**Objective-C**: [Version 0.5.0]()
-
-**Swift**: [Version 0.5.0]()
+[Version 0.5.0](https://liquidplayer.github.io/LiquidCoreiOS/0.5.0/index.html)
 
 # Table of Contents
 
@@ -60,19 +58,46 @@ This section covers the two major intended use cases of LiquidCore, complete wit
 
 A *micro app* is built on a *micro service*.  A micro service is nothing more than an independent Node.js instance whose startup code is referenced by a URI.  For example:
 
+#### Swift
+```swift
+import LiquidCore
+...
+
+let url = URL(string: "http://my.server.com/path/to/code.js")
+let service = LCMicroService(url: url!)
+service?.start()
+```
+
+#### Objective-C
 ```objective-c
 #import <LiquidCore/LiquidCore.h>
+...
 
 NSURL *url = [NSURL URLWithString:@"http://my.server.com/path/to/code.js"];
 LCMicroService *service = [[LCMicroService alloc] initWithURL:url];
 [service start];
 ```
 
+
 The service URI can either refer to a server URL or a local resource (`NSURL *url = [[NSBundle mainBundle]
     URLForResource: @"somefile" withExtension:@"js"];`).  LiquidCore is designed to primarily use remote URLs, as dynamic updates are an important value proposition, but local resources are supported for both debugging and/or backup (e.g. as a factory preset if the network is not available).
 
 A micro service can communicate with the host app once the Node.js environment is set up.  This can be determined by specifying an `LCMicroServiceDelegate` in the `LCMicroService` constructor:
 
+#### Swift
+```swift
+let url = URL(string: "http://my.server.com/path/to/code.js")
+let service = LCMicroService(url: url!, delegate:self)
+service?.start()
+
+...
+func onStart(_ service: LCMicroService!, synchronizer: LCSynchronizer?) {
+    // .. The environment is live, but the startup JS code (from the URI)
+    // has not been executed yet.
+}
+```
+
+#### Objective-C
 ```objective-c
 NSURL *url = [NSURL URLWithString:@"http://my.server.com/path/to/code.js"];
 LCMicroService *service = [[LCMicroService alloc] initWithURL:url delegate:self];
@@ -95,6 +120,20 @@ LiquidCore.emit('my_event', {foo: "hello, world", bar: 5, l337 : ['a', 'b'] })
 
 On the iOS side, the host app can listen for events through the `LCMicroServiceEventListener` protocol:
 
+#### Swift
+```swift
+// ... in the onStart:synchronizer: method:
+service.addEventListener("my_event", listener: self)
+
+...
+func onEvent(_ service: LCMicroService!, event: String!, payload: Any?) {
+    var p = (payload as! Dictionary<String,AnyObject>)
+    NSLog(format:"Event: %@: %@", args:event, p["foo"]);
+    // logs: Event:my_event: hello, world
+} 
+```
+
+#### Objective-C
 ```objective-c
 // ... in the onStart:synchronizer: method:
 [service addEventListener:@"my_event" listener:self];
@@ -111,6 +150,13 @@ On the iOS side, the host app can listen for events through the `LCMicroServiceE
 
 Similarly, the micro service can listen for events from the host:
 
+#### Swift
+```swift
+var payload = ["hallo" : "die Weld"]
+service.emitObject("host_event", object:payload)
+```
+
+#### Objective-C
 ```objective-c
 NSDictionary *payload = @{ @"hallo" : @"die Weld" };
 [service emitObject:@"host_event" object:payload];

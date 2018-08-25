@@ -5,7 +5,7 @@ LiquidCore provides an environment for developers to create native mobile micro 
 
 LiquidCore also provides a convenient way for Android developers to execute raw JavaScript inside of their apps, as iOS developers can already do natively with JavaScriptCore.
 
-For a description of how to use LiquidCore, please see the appropriate README under [LiquidCoreAndroid]() or [LiquidCoreiOS]().
+For a description of how to use LiquidCore, please see the appropriate README under [LiquidCoreAndroid](https://github.com/LiquidPlayer/LiquidCore/tree/master/LiquidCoreAndroid) or [LiquidCoreiOS](https://github.com/LiquidPlayer/LiquidCore/tree/master/LiquidCoreiOS).
 
 Version
 -------
@@ -58,9 +58,7 @@ API Documentation
 -----------------
 **Android Javadocs**: [Version 0.5.0](https://liquidplayer.github.io/LiquidCoreAndroid/0.5.0/index.html)
 
-**iOS Objective-C**: [Version 0.5.0]()
-
-**iOS Swift**: [Version 0.5.0]()
+**iOS Objective-C/Swift**: [Version 0.5.0](https://liquidplayer.github.io/LiquidCoreiOS/0.5.0/index.html)
 
 License
 -------

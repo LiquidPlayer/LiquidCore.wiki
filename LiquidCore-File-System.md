@@ -4,7 +4,7 @@ A micro service **namespace** is uniquely referenced by its URI _path_ (excludin
 
 Some definitions:
 
-**Host**: The hosting app -- that is, the native Android app that includes the LiquidCore library.
+**Host**: The hosting app -- that is, the native Android/iOS app that includes the LiquidCore library.
 
 **Micro service:** A Node.js module whose code is referenced by a URI
 
@@ -31,7 +31,7 @@ home
          |
          +--- data
          |
-         +--- media
+         +--- media (Android only)
                 |
                 +--- Pictures
                 |
@@ -72,11 +72,11 @@ Read-only directory which acts as a holding bin for other public directories.  T
 
 #### /home/public/data
 
-Read/write directory for namespace-specific data.  This directory is shared between all instances of a micro service namespace on all hosts (local or not).  Its contents are publicly available for any app to access, though its true location on external media is somewhat obscured.  This directory persists so long as a namespace micro service is still installed on any host.  If all micro services in a given namespace are uninstalled from every host, this directory will also be cleared.
+Read/write directory for namespace-specific data.  On Android, this directory is shared between all instances of a micro service namespace on all hosts (local or not).  On iOS, this directory is shared between all instances of a micro service namespace on the local host only (iOS limitation).  Its contents are publicly available for any app (or in the case of iOS, the host app only) to access, though its true location on external media is somewhat obscured.  This directory persists so long as a namespace micro service is still installed on any host.  If all micro services in a given namespace are uninstalled from every host, this directory will also be cleared.
 
 #### /home/public/media
 
-Read-only holding directory for public media-specific directories.
+Read-only holding directory for public media-specific directories.  Only available on Android.
 
 #### /home/public/media/[MediaType]
 

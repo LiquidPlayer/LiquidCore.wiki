@@ -120,7 +120,7 @@ There are other surfaces under consideration, including:
 
 Eventually, we would like to have virtual/augmented reality surfaces, as well as non-graphical canvases such as chat and voice query interfaces.
 
-### "Hallo, die Weld!" Micro Service Tutorial
+## "Hallo, die Weld!" Micro Service Tutorial
 
 #### Prerequisites
 

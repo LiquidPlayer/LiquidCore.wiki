@@ -18,8 +18,9 @@ Javadocs
 # Table of Contents
 
 1. [Use Cases](#use-cases)
-2. [Building the LiquidCore Android library](#building-the-liquidcore-android-library)
-3. [License](#license)
+2. ["Hallo, die Weld!" Micro Service Tutorial](#hallo-die-weld-micro-service-tutorial) 
+3. [Building the LiquidCore Android library](#building-the-liquidcore-android-library)
+4. [License](#license)
 
 # Use Cases
 
@@ -120,7 +121,7 @@ There are other surfaces under consideration, including:
 
 Eventually, we would like to have virtual/augmented reality surfaces, as well as non-graphical canvases such as chat and voice query interfaces.
 
-## "Hallo, die Weld!" Micro Service Tutorial
+# "Hallo, die Weld!" Micro Service Tutorial
 
 #### Prerequisites
 

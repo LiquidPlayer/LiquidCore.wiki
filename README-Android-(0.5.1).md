@@ -51,7 +51,7 @@ MicroService service = new MicroService(
     new URI("http://my.server.com/path/to/code.js"),
     new MicroService.StartServiceListener() {
         @Override
-        public void onStart(MicroService service, Synchronizer synchronizer) {
+        public void onStart(MicroService service) {
             // .. The environment is live, but the startup JS code (from the URI)
             // has not been executed yet.
         }
@@ -322,7 +322,7 @@ public class MainActivity extends AppCompatActivity {
         // environment is set up
         final ServiceStartListener startListener = new ServiceStartListener() {
             @Override
-            public void onStart(MicroService service, Synchronizer synchronizer) {
+            public void onStart(MicroService service) {
                 service.addEventListener("ready", readyListener);
                 service.addEventListener("pong", pongListener);
             }
@@ -359,7 +359,7 @@ Go back to the app and press the button again.  Your message should update.
 
 That's it.  That's all there is to it.  Of course, this is an overly simplified example.  You have all of the capabilities of Node.js at your disposal.
 
-A quick note about the `MicroService.DevServer()`: this generates convenience URL which points to the loopback address (`10.0.2.2`) on Android, which is used to serve the emulator from the host machine.  This won't work on actual hardware.  You would need to replace this with an actual URL.  `MicroService.DevServer()` assumes the entry file is named `liquid.js` and the server is running on port 8082.  Both of these assumptions can be changed by providing arguments, e.g. `MicroService.DevServer('another_file.bundle', 8888)` would generate a URL to fetch a bundle with an entry point of `another_file.js` on port 8888. 
+A quick note about the `MicroService.DevServer()`: this generates convenience URL which points to the loopback address (`10.0.2.2`) on Android, which is used to serve the emulator from the host machine.  This won't work on actual hardware.  You would need to replace this with an actual URL.  `MicroService.DevServer()` assumes the entry file is named `liquid.js` and the server is running on port 8082.  Both of these assumptions can be changed by providing arguments, e.g. `MicroService.DevServer("another_file.bundle", 8888)` would generate a URL to fetch a bundle with an entry point of `another_file.js` on port 8888. 
 
 Building the LiquidCore Android library
 ---------------------------------------

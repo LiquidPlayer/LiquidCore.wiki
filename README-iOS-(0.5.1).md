@@ -5,7 +5,7 @@ LiquidCore enables Node.js virtual machines to run inside Android and iOS apps. 
 
 Version
 -------
-[0.5.0](https://github.com/LiquidPlayer/LiquidCore/releases/tag/0.5.1)
+[0.5.1](https://github.com/LiquidPlayer/LiquidCore/releases/tag/0.5.1)
 
 The framework is distributed through [Carthage](https://github.com/Carthage/Carthage#adding-frameworks-to-an-application).
 

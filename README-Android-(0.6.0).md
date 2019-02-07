@@ -347,7 +347,7 @@ Introduced in version 0.6.0 is experimental support for native node modules (add
 
 Unfortunately, there are several issues with this on mobile devices.  Primarily, although dynamic loading of libraries is supported, for security reasons, those libraries must be embedded in the APK to be used.  So it is not possible to download a native library at runtime and link to it (unlike with pure JavaScript modules, where this is perfectly ok).  Secondly, `node-gyp` is not really a cross-compiler (although some have hacked it for this purpose).  That is, it is optimized to build for the machine on which it is being run (e.g. your Mac or Linux machine), not for some remote device like a mobile phone, and not for multiple architectures at once (i.e. ARM, ARM64, X86, and X86_64).
 
-To support these requirements, native modules have to be modified to work with LiquidCore.  Documentation, frameworks and tools for how to build a native module for LiquidCore are forthcoming, but for now, here is an example of how to use an existing add-on.  [This fork of node-sqlite3](https://github.com/LiquidPlayer/LiquidCore) has been modified for use with LiquidCore.  We can install it using `npm`.
+To support these requirements, native modules have to be modified to work with LiquidCore.  Documentation, frameworks and tools for how to build a native module for LiquidCore are forthcoming, but for now, here is an example of how to use an existing add-on.  [This fork of node-sqlite3](https://github.com/LiquidPlayer/node-sqlite3) has been modified for use with LiquidCore.  We can install it using `npm`.
 
 In your Android project's root directory, create an empty `package.json` file.  This will allow us to install node modules locally.
 

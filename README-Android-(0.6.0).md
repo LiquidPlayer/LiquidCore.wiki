@@ -408,8 +408,7 @@ add the following to your app's `build.gradle`:
 The Node.js library (`libnode.so`) is pre-compiled and included in binary form in
 `deps/node-8.9.3/prebuilt`.  All of the modifications required to produce the library are included in `deps/node-8.9.3`.  To build each library (if you so choose), see the instructions [here](https://github.com/LiquidPlayer/LiquidCore/wiki/How-to-build-libnode.so).
 
-License
--------
+# License
 
 Copyright (c) 2014 - 2019 LiquidPlayer
 

@@ -341,8 +341,8 @@ That's it.  That's all there is to it.  Of course, this is an overly simplified 
 
 A quick note about the `MicroService.DevServer()`: this generates convenience URL which points to the loopback address (`10.0.2.2`) on Android, which is used to serve the emulator from the host machine.  This won't work on actual hardware.  You would need to replace this with an actual URL.  `MicroService.DevServer()` assumes the entry file is named `liquid.js` and the server is running on port 8082.  Both of these assumptions can be changed by providing arguments, e.g. `MicroService.DevServer("another_file.bundle", 8888)` would generate a URL to fetch a bundle with an entry point of `another_file.js` on port 8888. 
 
-Native Add-ons
---------------
+# Native Add-ons
+
 Introduced in version 0.6.0 is experimental support for native node modules (add-ons).  In Node, native add-ons are compiled (or os/architecture-specific prebuilts are downloaded) during `npm install`.  For example, `npm install sqlite3` installs the JavaScript interface to SQLite3 to `node_modules/sqlite3`, but it also compiles a native module `node_sqlite3.node` which is a dynamic library that contains the C-language SQLite3 library and native V8 interface code.  The code is built for the specific machine it is running on using `node-gyp`.
 
 Unfortunately, there are several issues with this on mobile devices.  Primarily, although dynamic loading of libraries is supported, for security reasons, those libraries must be embedded in the APK to be used.  So it is not possible to download a native library at runtime and link to it (unlike with pure JavaScript modules, where this is perfectly ok).  Secondly, `node-gyp` is not really a cross-compiler (although some have hacked it for this purpose).  That is, it is optimized to build for the machine on which it is being run (e.g. your Mac or Linux machine), not for some remote device like a mobile phone, and not for multiple architectures at once (i.e. ARM, ARM64, X86, and X86_64).
@@ -379,8 +379,7 @@ To use it, install `@liquidcore/sqlite3` instead of `sqlite3` with `npm` in your
 
 If there are specific native modules that you would like to use with LiquidCore, please file an issue to request it.  In the near term, I will build a few in order to document and simplify the process (it is a bit arduous at the moment) or I can help you to build it.  Once the documentation stabilizes, I will stop.
 
-Building the LiquidCore Android library
----------------------------------------
+# Building the LiquidCore Android library
 
 If you are interested in building the library directly and possibly contributing, you must
 do the following:

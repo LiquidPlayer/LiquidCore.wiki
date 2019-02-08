@@ -9,7 +9,7 @@ Version
 [![Release](https://jitpack.io/v/LiquidPlayer/LiquidCore.svg)](https://jitpack.io/#LiquidPlayer/LiquidCore)
 ![Downloads](https://jitpack.io/v/LiquidPlayer/LiquidCore/week.svg)
 
-[0.6.0](https://github.com/LiquidPlayer/LiquidCore/releases/tag/0.6.0) - Get it through [JitPack](https://jitpack.io/#LiquidPlayer/LiquidCore/0.6.0), *or*:
+[0.6.0](https://github.com/LiquidPlayer/LiquidCore/releases/tag/0.6.0) - Get it through [JitPack](https://jitpack.io/#LiquidPlayer/LiquidCore/0.6.0), **or**:
 
 In your Android project root directory:
 ```

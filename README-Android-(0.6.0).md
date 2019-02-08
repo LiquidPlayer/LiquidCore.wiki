@@ -25,7 +25,7 @@ Javadocs
 # Table of Contents
 
 1. [Architecture](#architecture)
-2. [Java / JavaScript API](#java-javascript-api) - Access JavaScript directly from Java
+2. [Java / JavaScript API](#java--javascript-api) - Access JavaScript directly from Java
 3. [Node `Process`](#node-process) - Run raw Node.js instances on Android
 4. [The `MicroService`](#the-microservice) - Run enhanced Node.js instances on Android
 5. ["Hallo, die Weld!" Micro Service Tutorial](#hallo-die-weld-micro-service-tutorial)
@@ -39,7 +39,7 @@ Javadocs
 
 LiquidCore for Android includes the Node.js runtime and V8 backend.  In addition, it provides three APIs for apps to interact with:
 
-* **[Java / JavaScript JNI](#java-javascript-api) API**, which provides a convenient way to run raw JavaScript code from within Java, without the need for a clunky `WebView` or to write any native code.
+* **[Java / JavaScript JNI](#java--javascript-api) API**, which provides a convenient way to run raw JavaScript code from within Java, without the need for a clunky `WebView` or to write any native code.
 * **[Node `Process`](#node-process) API**, which allows developers to launch fast isolated instances of the Node.js runtime.
 * **[`MicroService`](#the-microservice) API**, which is an abstraction of a Node.js process and supports dynamic code fetching and native add-ons.
 

@@ -48,7 +48,7 @@ Read-only directory which acts only as a holding bin for other directories
 
 #### /home/node_modules
 
-Read-only directory containing included node modules.  These modules can be loaded using `require()`.  These modules are in addition to the standard built-in Node.js modules.  As of version 0.2.0, only `sqlite3` is natively included.
+Read-only directory containing references to native add-on modules.  These modules can be loaded using `require()`.  These modules are in addition to the standard built-in Node.js modules.
 
 #### /home/module
 

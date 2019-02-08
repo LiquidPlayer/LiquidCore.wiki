@@ -6,10 +6,17 @@ LiquidCore also provides a convenient way for Android developers to [execute raw
 
 Version
 -------
-[0.6.0](https://github.com/LiquidPlayer/LiquidCore/releases/tag/0.6.0) - Get it through [JitPack](https://jitpack.io/#LiquidPlayer/LiquidCore/0.6.0)
-
 [![Release](https://jitpack.io/v/LiquidPlayer/LiquidCore.svg)](https://jitpack.io/#LiquidPlayer/LiquidCore)
 ![Downloads](https://jitpack.io/v/LiquidPlayer/LiquidCore/week.svg)
+
+[0.6.0](https://github.com/LiquidPlayer/LiquidCore/releases/tag/0.6.0) - Get it through [JitPack](https://jitpack.io/#LiquidPlayer/LiquidCore/0.6.0), *or*:
+
+In your Android project root directory:
+```
+% npm i -g liquidcore-cli
+% liquidcore gradle
+```
+And follow the directions in the output.
 
 Javadocs
 --------
@@ -18,7 +25,7 @@ Javadocs
 # Table of Contents
 
 1. [Architecture](#architecture)
-2. [JavaScript API](#javascript-api) - Access JavaScript directly from Java
+2. [Java / JavaScript API](#java-javascript-api) - Access JavaScript directly from Java
 3. [The `MicroService`](#the-microservice) - Running Node.js on Android
 4. ["Hallo, die Weld!" Micro Service Tutorial](#hallo-die-weld-micro-service-tutorial)
 5. [Native add-ons](#native-add-ons) 
@@ -29,11 +36,49 @@ Javadocs
 
 ![Android Architecture Diagram](https://github.com/LiquidPlayer/LiquidCore/raw/master/doc/ArchitectureAndroid.png)
 
-# JavaScript API
+LiquidCore for Android includes the Node.js runtime and V8 backend.  In addition, it provides three APIs for apps to interact with:
+
+* **[Java / JavaScript JNI](#java-javascript-api) API**, which provides a convenient way to run raw JavaScript code from within Java, without the need for a clunky `WebView` or to write any native code.
+* **[Node `Process`](#node-process) API**, which allows developers to launch fast isolated instances of the Node.js runtime.
+* **[`MicroService`](#the-microservice) API**, which is an abstraction of a Node.js process and supports dynamic code fetching and native add-ons.
+
+Native add-ons enable extending the basic runtime environment with additional native functionality.  Add-ons have access to all the above APIs, plus the ability to use [WebKit's JavaScriptCore API](https://developer.apple.com/documentation/javascriptcore?language=objc) running on top of V8.  This allows projects that depend on JavaScriptCore, like [React Native](https://facebook.github.io/react-native/), to use LiquidCore directly.
+
+# Java / JavaScript API
+
+[JavaDocs v0.6.0](https://liquidplayer.github.io/LiquidCoreAndroid/0.6.0/org/liquidplayer/javascript/package-frame.html)
 
 You can use LiquidCore as a raw Native Javascript Engine (i.e. as a replacement for [`AndroidJSCore`](https://github.com/ericwlange/AndroidJSCore)).  That topic is discussed [here](https://github.com/LiquidPlayer/LiquidCore/wiki/LiquidCore-as-a-Native-Javascript-Engine).
 
+For example:
+
+```java
+JSContext context = new JSContext();
+JSFunction javaFactorial = new JSFunction(context,"factorial") {
+    public Integer factorial(Integer x) {
+        int factorial = 1;
+        for (; x > 1; x--) {
+            factorial *= x;
+        }
+        return factorial;
+    }
+};
+context.property("factorial", javaFactorial);
+JSValue result = context.evaluateScript("(() => { let x = 10; return factorial(x); })()");
+android.util.Log.i("LiquidCoreExample", "The factorial of 10 is " + result.toString());
+```
+
+# Node `Process`
+
+[JavaDocs v0.6.0](https://liquidplayer.github.io/LiquidCoreAndroid/0.6.0/org/liquidplayer/node/Process.html)
+
+LiquidCore allows creation of raw Node.js instances.  Each instance runs in its own thread and is isolated from all other instances.  Instances can share a [virtual file system](https://github.com/LiquidPlayer/LiquidCore/wiki/LiquidCore-File-System), by using a common unique identifier.
+
+It is not recommended to use the `Process` API directly for most use cases. The [`MicroService`](#the-microservice) API is more robust and has additional functionality, like support for native modules and downloadable JavaScript bundles.
+
 # The `MicroService`
+
+[JavaDocs v0.6.0](https://liquidplayer.github.io/LiquidCoreAndroid/0.6.0/org/liquidplayer/service/MicroService.html)
 
 A micro service is nothing more than an independent Node.js instance whose startup code is referenced by a URI.  For example:
 

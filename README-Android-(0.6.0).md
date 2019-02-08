@@ -427,26 +427,15 @@ If there are specific native modules that you would like to use with LiquidCore,
 # Building the LiquidCore Android library
 
 If you are interested in building the library directly and possibly contributing, you must
-do the following:
+clone the repository:
 
     % git clone https://github.com/liquidplayer/LiquidCore.git
-    % cd LiquidCore
-    % echo ndk.dir=$ANDROID_NDK > local.properties
-    % echo sdk.dir=$ANDROID_SDK >> local.properties
-    % ./gradlew assembleRelease
 
-Your library now sits in `LiquidCoreAndroid/build/outputs/aar/LiquidCore-release.aar`.  To use it, simply
-add the following to your app's `build.gradle`:
+You can then use the library locally, by specifying the `--liquidcore` option when creating your gradle files:
 
-    repositories {
-        flatDir {
-            dirs '/path/to/lib'
-        }
-    }
+    % liquidcore gradle --liquidcore=/path/to/local/LiquidCore
 
-    dependencies {
-        implementation(name:'LiquidCore-release', ext:'aar')
-    }
+This will generate two files, `liquidcore.build.gradle` and `liquidcore.settings.gradle`.  Include them into your project's gradle files as described in the output of the `liquidcore gradle` command.
     
 ##### Note
 

@@ -32,7 +32,7 @@ LiquidCore for Android includes the Node.js runtime and V8 backend.  In addition
 
 * **[Java / JavaScript JNI](https://liquidplayer.github.io/LiquidCoreAndroid/0.6.0/org/liquidplayer/javascript/package-frame.html) API**, which provides a convenient way to run raw JavaScript code from within Java, without the need for a clunky `WebView`.
 * **Node [`Process`](https://liquidplayer.github.io/LiquidCoreAndroid/0.6.0/org/liquidplayer/node/Process.html) API**, which allows developers to launch fast isolated instances of the Node.js runtime.
-* **[`MicroService`](https://liquidplayer.github.io/LiquidCoreAndroid/0.5.1/org/liquidplayer/service/MicroService.html) API**, which is an abstraction of a Node.js process and supports dynamic code fetching and native add-ons.
+* **[`MicroService`](https://liquidplayer.github.io/LiquidCoreAndroid/0.6.0/org/liquidplayer/service/MicroService.html) API**, which is an abstraction of a Node.js process and supports dynamic code fetching and native add-ons.
 
 Native add-ons enable extending the basic runtime environment with additional native functionality.  Add-ons have access to all the above APIs, plus the ability to use [WebKit's JavaScriptCore API](https://developer.apple.com/documentation/javascriptcore?language=objc) running on top of V8.  This allows projects that depend on JavaScriptCore, like [React Native](https://facebook.github.io/react-native/), to use LiquidCore directly.
 

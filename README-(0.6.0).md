@@ -42,7 +42,7 @@ Native add-ons enable extending the basic runtime environment with additional na
 
 LiquidCore for iOS includes the Node.js runtime, but without the V8 backend.  Instead, it marshalls calls to V8 through an interpreter to Apple's JavaScriptCore engine.  It provides two APIs for apps to interact with:
 
-* **Node [`LCProcess`](https://liquidplayer.github.io/LiquidCoreiOS/0.6.0/Classes/LCProcess.html) API**, which allows developers to launch fast isolated instances of the Node.js runtime.
+* **Node [`LCProcess`](https://github.com/LiquidPlayer/LiquidCore/wiki/README-iOS-(0.6.0)#node-lcprocess) API**, which allows developers to launch fast isolated instances of the Node.js runtime.
 * **[`LCMicroService`](https://liquidplayer.github.io/LiquidCoreiOS/0.6.0/Classes/LCMicroService.html) API**, which is an abstraction of a Node.js process and supports dynamic code fetching and native add-ons.
 
 Native add-ons enable extending the basic runtime environment with additional native functionality.  Add-ons have access to the above APIs, plus the ability to use the V8 API.  This allows projects that depend on V8, such native Node modules to use LiquidCore directly.

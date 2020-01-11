@@ -42,53 +42,72 @@ Note: On iOS, LiquidCore requires the use of [Cocoapods](https://cocoapods.org/)
 
 A micro service is nothing more than an independent Node.js instance whose startup code is referenced by a URI.  For example:
 
-| Android Java | iOS Swift |
-| ------------ | --------- |
-|<code>MicroService service = new MicroService(androidContext,</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;MicroService.bundle("example"));</code><br><code>service.start();</code>|<code>import LiquidCore</code><br><code>...</code><br><code>let url = LCMicroService.bundle(bundleName:"example")</code><br><code>let service = LCMicroService(url: url!)</code><br><code>service?.start()</code>|
- 
-
-
-The service URI can either refer to a server URL or a local Android resource. LiquidCore is designed to primarily use remote URLs, as dynamic updates are an important value proposition, but local resources are also supported.  For example, `android.resource://com.example.myapp/raw/some_js_file`, where `some_js_file.js` resides in `res/raw/some_js_file.js` (note that the `.js` is omitted from the URI when using an Android resource).
-
-A micro service can communicate with the host app once the Node.js environment is set up.  This can be determined by adding a `ServiceStartListener` in the `MicroService` constructor:
-
-```java
-MicroService service = new MicroService(
-    androidContext,
-    new URI("http://my.server.com/path/to/code.js"),
-    new MicroService.ServiceStartListener() {
-        @Override
-        public void onStart(MicroService service) {
-            // .. The environment is live, but the startup JS code (from the URI)
-            // has not been executed yet.
-        }
-    }
-);
-service.start();
+#### Android Kotlin
+```kotlin
+val uri = MicroService.Bundle(androidContext, "example")
+val service = MicroService(androidContext, uri)
+service.start()
+```
+#### iOS Swift
+```swift
+import LiquidCore
+...
+let url = LCMicroService.bundle("example")
+let service = LCMicroService(url: url!)
+service?.start()
 ```
 
-A micro service communicates with the host through a simple [`EventEmitter`](https://nodejs.org/api/events.html#events_class_eventemitter) interface, eponymously called `LiquidCore`.  For example, in your JavaScript startup code (code.js in this example):
+The service URI can either refer to a server URL or a local resource.  For services that are automatically bundled with your app by LiquidCore, you can use the `MicroService.Bundle()` or `LCMicroService.bundle()` methods to generate the correct URI.  Any javascript entry files referenced in your `package.json` in `liquidcore.entry` will get bundled automatically with each build.  By default, the initialization script creates and packages `example.js`, but you can easily change this.
+
+A micro service can communicate with the host app once the Node.js environment is set up.  This can be determined by adding a start listener in the constructor:
+
+#### Android Kotlin
+```kotlin
+val uri = MicroService.Bundle(androidContext, "example")
+val startListener = MicroService.ServiceStartListener {
+    // .. The environment is live, but the startup JS code (from the URI)
+    // has not been executed yet.
+}
+val service = MicroService(androidContext, uri, startListener)
+service.start()
+```
+#### iOS Swift
+```swift
+let service = LCMicroService(url: url!, delegate:self)
+service?.start()
+...
+func onStart(_ service: LCMicroService) {
+    // .. The environment is live, but the startup JS code (from the URI)
+    // has not been executed yet.
+}
+```
+
+A micro service communicates with the host through a simple [`EventEmitter`](https://nodejs.org/docs/latest-v10.x/api/events.html) interface, eponymously called `LiquidCore`.  For example, in your JavaScript startup code:
 
 ```javascript
 LiquidCore.emit('my_event', {foo: "hello, world", bar: 5, l337 : ['a', 'b'] })
 ```
 
-On the Java side, the host app can listen for events:
+On the app side, the host app can listen for events:
 
-```java
-// ... in the StartServiceListener.onStart() method:
-
-service.addEventListener("my_event", new MicroService.EventListener() {
-    @Override
-    public void onEvent(MicroService service, String event, JSONObject payload) {
-        try {
-            android.util.Log.i("Event:" + event, payload.getString("foo"));
-            // logs: I/Event:my_event: hello, world
-        } catch (JSONException e) {
-            e.printStackTrace();
-        }
-    }
-});
+#### Android Kotlin
+```kotlin
+val listener = MicroService.EventListener { service, event, payload ->
+    android.util.Log.i("Event:" + event, payload.getString("foo"))
+    // logs: I/Event:my_event: hello, world
+}
+service.addEventListener("my_event", listener)
+```
+#### iOS Swift
+```swift
+// ... in the onStart method:
+service.addEventListener("my_event", listener: self)
+...
+func onEvent(_ service: LCMicroService, event: String, payload: Any?) {
+    var p = (payload as! Dictionary<String,AnyObject>)
+    NSLog(format:"Event: %@: %@", args:event, p["foo"]);
+    // logs: Event:my_event: hello, world
+} 
 ```
 
 Similarly, the micro service can listen for events from the host:

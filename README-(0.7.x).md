@@ -207,6 +207,13 @@ LiquidCore.on('host_event', function(msg) {
 
 LiquidCore creates a convenient virtual file system so that instances of micro services do not unintentionally or maliciously interfere with each other or the rest of the Android/iOS filesystem.  The file system is described in detail [here](https://github.com/LiquidPlayer/LiquidCore/wiki/LiquidCore-File-System).
 
+## API Documentation
+
+**Android Javadocs**: [Version 0.7.0](https://liquidplayer.github.io/LiquidCoreAndroid/0.7.0/index.html)
+
+**iOS Objective-C/Swift**: [Version 0.7.0](https://liquidplayer.github.io/LiquidCoreiOS/0.7.0/index.html)
+
+
 ## License
 
 Copyright (c) 2014 - 2020 LiquidPlayer

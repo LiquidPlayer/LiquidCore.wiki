@@ -57,6 +57,39 @@ where `<target>` is your XCode project target, and `<podfile>` is the path of yo
 
 Note: On iOS, LiquidCore requires the use of [Cocoapods](https://cocoapods.org/), so make sure you've set up your project to use a [`Podfile`](https://guides.cocoapods.org/using/the-podfile.html) first.
 
+## Automatic Bundling
+
+One of the newest features in 0.7.0+ is the ability to automatically bundle JavaScript files in the application build process.  This is configured in the `gradle-config` and/or `pod-config` steps above.  The bundling options are stored in the local `package.json` file in the `liquidcore` property.  A typical file `liquidcore` object may look something like this:
+
+```json
+  "liquidcore": {
+    "entry": [
+      "example.js",
+      "index.js"
+    ],
+    "gradle_options": {
+      "module": "app"
+    },
+    "bundler_output": {
+      "android": "app/src/main/res/raw",
+      "ios": ".liquidcore/ios_bundle"
+    },
+    "bundler_options": {
+      "minify": false
+    },
+    "pod_options": {
+      "dev": true,
+      "target": "TestApp"
+    }
+  }
+```
+
+To include a new bundle, simply put the entry point JavaScript file in the `entry` array property.  LiquidCore will generate one bundle for each `entry` during the build process.
+
+If you have a non-standard configuration for your app, you may have to change some of these values.  For example, `bundler_output` for Android assumes that your resources directory is at `<app-module>/src/main/res`.  This is the Android Studio default.  If you have changed this to something else, you will need to update this property.
+
+Bundling is a convenient way to test and package your JavaScript projects.  The bundler uses [Metro](https://facebook.github.io/metro/) to package up all of your required node modules into a single file that can be packaged as a resource in your app.  If you are running on the Android Emulator or iOS Simulator, you can run a local server on your development machine and hot-edit your JavaScript code by `npm run server` in your project root.  If you are using the `Bundle` API (described below), and your app is built in debug mode, it will first attempt to get the bundles from the server.  If the server is not available, it will use the automated bundle packaged at build time.  In release mode, it will always use the packaged bundle.
+
 ## Usage
 
 ### The `MicroService` API

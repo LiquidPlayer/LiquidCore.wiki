@@ -244,7 +244,7 @@ LiquidCore creates a convenient virtual file system so that instances of micro s
 
 [**Android Javadocs (liquidcore-Nodejs)**](https://liquidplayer.github.io/LiquidCoreAndroid/index.html)
 
-[**Android Javadocs (liquidcore-V8)**](https://liquidplayer.github.io/LiquidCoreV8/index.html)
+[**Android Javadocs (liquidcore-V8)**](https://liquidplayer.github.io/LiquidV8/index.html)
 
 [**iOS Objective-C/Swift**](https://liquidplayer.github.io/LiquidCoreiOS/index.html)
 

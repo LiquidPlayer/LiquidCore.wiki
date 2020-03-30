@@ -1,3 +1,5 @@
+# (30 March 2020) This document is out of date
+
 Building the node libraries is a giant pain and it takes a lot of patience.  I recommend you just stick with the prebuilts included in the release.  If, however, you are interested in how to build the libraries from scratch, the instructions are included here.  Remember, you asked.
 
 There is some manual intervention required to get this to all work.  This is because we are using a non-standard build of node.  By default, the Android version of node does not include V8 snapshots.  However, we want to use them.  Snapshots dramatically increase the speed of starting up, and we want to take further advantage of them in the future.  The major issue is that you cannot produce the default snapshots with cross-compilation.  You _must_ produce them on the targets themselves.  Since Android is cross-compiled, this creates a problem.  So we must produce the snapshot creator with the cross-compiler, then run the snapshot creator on the emulator in order to produce the snapshot, and then finally copy back the snapshot from the emulator and complete cross-compilation.  So here we go:
